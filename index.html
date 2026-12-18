@@ -1974,7 +1974,7 @@ const LENGTHS = [1.5, 2, 3, 4];
 
 const KEY = "alphabetSoup_v1";
 let mem = null;
-function fix(d) { d.settings = d.settings || {}; d.students.forEach(st => { st.skills = st.skills || { name: true, sound: true, form: false }; st.next = st.next || {}; st.items = st.items || {}; st.pdates = st.pdates || []; }); return d; }
+function fix(d) { d.settings = d.settings || {}; d.students.forEach(st => { st.skills = st.skills || { name: false, sound: true, form: false }; st.next = st.next || {}; st.items = st.items || {}; st.pdates = st.pdates || []; }); return d; }
 function load() { try { const r = localStorage.getItem(KEY); if (r) { const d = JSON.parse(r); if (d && Array.isArray(d.students)) return fix(d); } } catch (e) {} return mem || fix({ students: [] }); }
 let state = load();
 function applyOrder() {
@@ -2100,7 +2100,7 @@ function renderHome() {
 }
 function addStudent() {
   const name = $("newName").value.trim(); if (!name) { $("newName").focus(); return; }
-  state.students.push({ id: "s" + Date.now(), name, skills: { name: true, sound: true, form: false }, next: {}, items: {}, pdates: [] });
+  state.students.push({ id: "s" + Date.now(), name, skills: { name: false, sound: true, form: false }, next: {}, items: {}, pdates: [] });
   $("newName").value = ""; save(); renderHome();
 }
 $("addBtn").onclick = addStudent;
