@@ -51,6 +51,7 @@ details p{margin:8px 0 0}
 .stu .meta{color:var(--soft);font-size:.92rem}
 .mini{display:inline-block;width:90px;height:12px;border-radius:99px;background:#eadfc9;border:2px solid var(--wood);overflow:hidden}
 .mini i{display:block;height:100%;background:var(--accent)}
+.bimg{height:1.15em;width:auto;vertical-align:middle}.celebemoji .bimg{height:96px}.sbdg .bimg{height:3.2rem}.bdg .bimg{height:2.2rem;margin-bottom:-2px}
 .bdg{font-size:1.45rem;line-height:1;margin-left:2px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
 .skills{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 2px}
@@ -1953,7 +1954,8 @@ const disp = (sk, l) => sk === "sound" ? l : (l === "qu" ? "q" : l);
 const GROUP_SIZE = 3, MIN_ANCHORS = 2, REP_DAY1 = 3, ROUND_MIN = 4, REP_MISS_GAP = 2, RELEARN_NEED = 2, RELEARN_GAP = 3;
 const MISS_LIMIT = 3, DAYS_TO_KNOWN = 2, PTS = 6, RECHECK_DAYS = 7, RECHECK_MAX = 3, WARMUP_MAX = 5, PENDING_RUNS_MAX = 1;
 // Badges for the name tag: letters known in every skill the teacher chose. 10, then 10 more, then the last 6. Once earned, a badge is kept.
-const BADGES = [{ n: 10, icon: "🥕", name: "Carrot" }, { n: 26, icon: "👨‍🍳", name: "Soup Chef" }];
+const BADGES = [{ n: 26, icon: "👨‍🍳", mouse: true, name: "Soup Chef" }];   // one badge: all 26 letters. Shown as the cheering chef mouse.
+const bIcon = b => b.mouse ? `<img class="bimg" alt="" src="${CHEF.done[2]}">` : b.icon;
 // every 5 letters mastered, the student picks 1 of 3 things to add to the soup. It floats in the pot from then on.
 const PICK_EVERY = 5;
 let plopId = null;   // the ingredient that just dropped in, so it animates once
@@ -1966,7 +1968,7 @@ const ING = [
   { id: "dino", icon: "🦖", name: "A tiny dinosaur", silly: 1 }, { id: "rocket", icon: "🚀", name: "A little rocket", silly: 1 }
 ];
 const SLOTS = [[540, 420], [440, 404], [625, 402], [520, 372], [392, 392]];   // where the 1st to 5th pick floats in the broth
-const badgeHtml = st => (st.badges || []).map(n => { const b = BADGES.find(x => x.n === n); return b ? `<span class="bdg" title="${b.name} badge: ${b.n} letters known" aria-label="${b.name} badge">${b.icon}</span>` : ""; }).join("");
+const badgeHtml = st => (st.badges || []).map(n => { const b = BADGES.find(x => x.n === n); return b ? `<span class="bdg" title="${b.name} badge: ${b.n} letters known" aria-label="${b.name} badge">${bIcon(b)}</span>` : ""; }).join("");
 const FIN_STEP = 0.004, FIN_MAX = 25;     // finishing a session always nudges the soup bar (0.4%, up to 25 sessions)
 const LENGTHS = [1.5, 2, 3, 4];
 
@@ -2215,7 +2217,7 @@ function renderStrip(st, reveal) {
     const [pw, ph, psrc] = PASTA[l] || PASTA.a;
     h += `<span class="nz${on ? " on" : ""}${i === nextIdx ? " nxt" : ""}${pop ? " pop" : ""}"${pop ? ` style="animation-delay:${(0.5 + 0.35 * n++).toFixed(2)}s"` : ""}><img src="${psrc}" width="${Math.round(pw * 56 / ph)}" height="56" alt="${esc(l)}"></span>`;
     const bd = BADGES.find(x => x.n === i + 1);
-    if (bd) h += `<span class="sbdg${(st.badges || []).includes(bd.n) ? " on" : ""}" title="${bd.name} badge">${bd.icon}</span>`;
+    if (bd) h += `<span class="sbdg${(st.badges || []).includes(bd.n) ? " on" : ""}" title="${bd.name} badge">${bIcon(bd)}</span>`;
   });
   $("strip").innerHTML = h;
 }
@@ -2609,7 +2611,7 @@ function endSession(early) {
   const li = (lab, arr) => arr.length ? `<li><b>${lab}</b> ${arr.map(label).map(esc).join(", ")}</li>` : "";
   const nc = nextCheck(st);
   $("sumList").innerHTML =
-    newBadges.map(b => `<li><b>New badge!</b> ${b.icon} ${b.name}: ${b.n} letters known</li>`).join("") +
+    newBadges.map(b => `<li><b>New badge!</b> ${bIcon(b)} ${b.name}: ${b.n} letters known</li>`).join("") +
     `<li><b>Points earned today:</b> ${add} (progress bar at ${Math.round(barOf(st) * 100)}%)</li>` +
     `<li><b>Checked:</b> ${S.checked} (${S.checkedYes} correct and quick, ${S.checkedNo} missed${S.checkedSlow ? `, ${S.checkedSlow} slow` : ""})</li>` +
     li("Missed, incorrect:", S.missLog.filter(m => m.kind === "inc").map(m => m.key)) +
@@ -2626,7 +2628,7 @@ function endSession(early) {
   $("sumBack").onclick = () => { renderStudent(); show("student"); if (st.stirPending) $("stirBtn").click(); };
   show("summary");
   const m = MILESTONES.filter(([p]) => S.startPct < p && pctOf(st) >= p).pop();
-  if (newBadges.length) { const b = newBadges[newBadges.length - 1]; $("celebEmoji").textContent = b.icon; $("celebTitle").textContent = `${st.name} earned the ${b.name} badge!`; $("celebText").textContent = `${b.n} letters are in the soup.`; $("celeb").hidden = false; }
+  if (newBadges.length) { const b = newBadges[newBadges.length - 1]; $("celebEmoji").innerHTML = bIcon(b); $("celebTitle").textContent = `${st.name} earned the ${b.name} badge!`; $("celebText").textContent = `${b.n} letters are in the soup.`; $("celeb").hidden = false; }
   else if (m) { $("celebEmoji").textContent = m[0] === 1 ? "🍲🎉" : "🍲"; $("celebTitle").textContent = `${st.name}: ${m[1]}`; $("celebText").textContent = `The soup pot is ${Math.round(m[0] * 100)}% ready.`; $("celeb").hidden = false; }
 }
 $("celebOk").onclick = () => { $("celeb").hidden = true; };
